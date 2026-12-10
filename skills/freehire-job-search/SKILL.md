@@ -14,6 +14,10 @@ means "run `freehire auth login`".
 
 ## The loop
 
+If command availability or flags are unclear, start with `freehire --help` and
+`freehire <command> --help`. Probe neither the REST API nor an application link
+to discover what the CLI can do.
+
 **0. Read the person's own profile before asking them anything.**
 
 ```bash
@@ -42,7 +46,16 @@ freehire --json facets | jq '.facets.skills'   # canonical skill slugs with dema
 so search filters use real values and skills use canonical slugs. Skills are
 lowercase slugs (`go`, `react`, `kubernetes`) — do not invent facet values.
 
-**2. Search with keyword + facet filters.**
+**2. Measure market fit and discover matching vacancies.**
+
+For a personalized search such as “find me a job”, use saved or supplied skills
+with `freehire market-fit` for the main role categories, using the same location,
+work mode and seniority as the search. See **freehire-market-fit**. Run the searches
+in parallel when possible. Report the sample and distinguish coverage (mentions
+at least one skill) from fit for a particular vacancy. Continue searching if
+market fit is unavailable. For an explicit filter-only search, go straight to
+`search`.
+
 
 ```bash
 freehire search "golang" --remote --region eu --seniority senior
@@ -211,5 +224,18 @@ Filing a report — when the person applied and was never answered — belongs t
 
 ## Presenting results
 
-Link each job you recommend as `https://freehire.me/jobs/<public_slug>`, one per
-line, so a chat client unfurls it into a card.
+Screen across relevant searches and page when needed. If the user gives no
+count, aim for about ten distinct credible matches when available. Inspect
+finalists with `freehire --json job <slug>`: confirm the hiring geography,
+omit closed postings, and compare must-have requirements with the candidate's
+evidence. For a per-vacancy fit question, use `freehire cv list` and
+`freehire cv context <cv-id>` if a tailored copy already exists for that slug.
+If it does not, compare the posting with the profile. Do not run `cv tailor`
+just to check fit, since creating a copy uses the user's allowance.
+
+Show the company, location, date and source. Give the candidate the `apply_url`
+from the CLI unchanged. It counts the application click and forwards the
+candidate to the destination. Never open, expand or probe it (including GET
+or HEAD). If there is no `apply_url`, give the freehire vacancy page
+`https://freehire.me/jobs/<public_slug>`. If a posting is for another country,
+find the eligible version in freehire.
