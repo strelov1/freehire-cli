@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -243,10 +244,13 @@ func TestProfileImportSplitsAnOversizedPlace(t *testing.T) {
 }
 
 func TestProfileExportNarrowsAnExistingFile(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no owner-only file mode")
+	}
 	srv, _ := newTransferAPI(t)
 	t.Setenv("FREEHIRE_TOKEN", "good")
 	path := filepath.Join(t.TempDir(), "profile.json")
-	os.WriteFile(path, []byte("old"), 0o644)
+	os.WriteFile(path, []byte(strings.Repeat("x", 10000)), 0o644)
 
 	if out, err := run(t, "--api-url", srv.URL, "profile", "export", "-o", path); err != nil {
 		t.Fatalf("export: %v (%s)", err, out)
@@ -257,6 +261,9 @@ func TestProfileExportNarrowsAnExistingFile(t *testing.T) {
 	}
 	if info.Mode().Perm() != 0o600 {
 		t.Errorf("mode = %v, want 0600", info.Mode().Perm())
+	}
+	if b, _ := os.ReadFile(path); !json.Valid(b) {
+		t.Error("the old contents should be gone")
 	}
 }
 

@@ -322,11 +322,16 @@ func splitBigPlaces(raw []json.RawMessage, places []struct {
 // writePrivate writes data to path readable by the owner only, also when the file
 // already exists with wider permissions: those are narrowed before anything is written.
 func writePrivate(path string, data []byte) error {
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+	// Truncate only once the mode is narrowed, so a file we cannot chmod keeps its contents.
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE, 0o600)
 	if err != nil {
 		return err
 	}
 	if err := f.Chmod(0o600); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Truncate(0); err != nil {
 		f.Close()
 		return err
 	}
