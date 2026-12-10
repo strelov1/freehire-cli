@@ -53,8 +53,8 @@ with `freehire market-fit` for the main role categories, using the same location
 work mode and seniority as the search. See **freehire-market-fit**. Run the searches
 in parallel when possible. Report the sample and distinguish coverage (mentions
 at least one skill) from fit for a particular vacancy. Continue searching if
-market fit is unavailable. For an explicit filter-only search, go straight to
-`search`.
+market fit is unavailable. For an explicit filter-only search, skip market fit and pass an empty positional
+query, for example `freehire search '' --remote --country BR`.
 
 
 ```bash

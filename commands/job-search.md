@@ -15,12 +15,13 @@ Follow the `freehire-job-search` skill. In short:
 2. Run `freehire --json facets` (scoped with `--category` when the role is
    known) before choosing any filter value, so every value and skill slug is one
    the market actually uses.
-3. Search with keyword plus facet filters, `--limit 20`. The JSON carries each
-   hit's full description, so screen the set in that one call rather than
-   fetching postings one by one.
-4. Shortlist. For each job you put forward give the title, company, location,
-   salary if stated, and one line on why it fits *this* person. Link it as
-   `https://freehire.me/jobs/<public_slug>`, one per line.
+3. For a personalized search, run `freehire market-fit` for the main role
+   categories when candidate skills are available. Search with keyword and
+   facet filters, or pass `''` as the query for filters alone. Screen the search
+   results and read shortlisted postings with `freehire --json job <slug>`.
+4. Shortlist open postings. Give the title, company, location, salary if stated
+   and a line on why each fits. Pass the CLI's `apply_url` through unchanged
+   without opening it. If absent, link `https://freehire.me/jobs/<public_slug>`.
 5. If a posting carries a `ghost` object, relay it with its hedge and its scale
    ("2 of 4 checks fired") and never as "this job is fake".
 
