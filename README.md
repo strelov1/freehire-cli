@@ -48,6 +48,8 @@ key or a failed sign-in is never stored. A script without a browser passes
 
 ```bash
 freehire profile                                               # your saved roles, skills, geography and CV (no contacts)
+freehire profile export -o profile.json                        # profile + experience bank as one JSON file (--sections to pick)
+freehire profile import profile.json                           # load it back, whole or --sections experience; repeating is safe
 freehire experience list                                       # your whole experience bank (employments + achievements)
 freehire experience employments add --company Acme --role SWE  # record a new job or project
 freehire experience atoms add --claim "Cut latency 20s to 1s" --metric "20s->1s" --skill go  # record a new achievement
@@ -107,6 +109,17 @@ filter value outside the vocabulary is dropped and named on stderr. On `alerts
 update`, any filter flag replaces the alert's whole filter set (`--clear-filters`
 empties it), so a rename never touches the filters. The commands call the signed-in
 MCP server's alert tools, so they need a browser sign-in or a full-scope key.
+
+**Export and import.** `profile export` writes the whole profile as one JSON document:
+`profile` (job-search preferences), `about` (headline, summary, languages, education)
+and `experience` (every place with its achievements). `--sections` picks some of them,
+`-o` writes a file. `profile import <file|->` loads such a document back, whole or only
+the sections named in `--sections`. In `profile` and `about` a field in the file
+replaces the stored one; `experience` only adds (places match on company and role,
+known achievements are skipped), so a repeated import changes nothing. A bank bigger
+than the server takes in one call (300 places or 3000 achievements) is sent in several.
+Achievements imported with a key land as `agent_inferred` and stay off your CVs until
+you confirm them on the site.
 
 **Experience bank.** `experience list` shows every achievement grouped under the
 employment it belongs to (achievements with no place come back under `unplaced`) —
