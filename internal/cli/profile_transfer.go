@@ -50,11 +50,12 @@ func newProfileExportCmd() *cobra.Command {
 				return err
 			}
 			path := mustString(cmd, "output")
+			doc := append(indentJSON(data), '\n')
 			if path == "" || path == "-" {
-				printJSON(cmd, data)
-				return nil
+				_, err := cmd.OutOrStdout().Write(doc)
+				return err
 			}
-			if err := os.WriteFile(path, append(indentJSON(data), '\n'), 0o600); err != nil {
+			if err := writePrivate(path, doc); err != nil {
 				return err
 			}
 			fmt.Fprintf(cmd.ErrOrStderr(), "Wrote %s\n", path)
@@ -101,14 +102,17 @@ func newProfileImportCmd() *cobra.Command {
 				return err
 			}
 			report, err := runImport(cmd, c, batches)
+			// A later call can fail after earlier ones landed: show what they did first.
+			if report.Calls > 0 {
+				if wantJSON(cmd) {
+					out, _ := json.Marshal(report)
+					printJSON(cmd, out)
+				} else {
+					printImportReport(cmd, report)
+				}
+			}
 			if err != nil {
 				return err
-			}
-			if wantJSON(cmd) {
-				out, _ := json.Marshal(report)
-				printJSON(cmd, out)
-			} else {
-				printImportReport(cmd, report)
 			}
 			if len(report.Failed) > 0 {
 				return fmt.Errorf("%d section(s) failed to import", len(report.Failed))
@@ -158,8 +162,9 @@ func importBatches(raw []byte, sections []string) ([]map[string]json.RawMessage,
 	// An export saved with --json on an older build, or copied from an API response,
 	// may still be wrapped in the response envelope.
 	if inner, ok := doc["data"]; ok && len(doc) == 1 {
-		if err := json.Unmarshal(inner, &doc); err != nil {
-			return nil, fmt.Errorf("the file's `data` is not a JSON object: %w", err)
+		doc = nil
+		if err := json.Unmarshal(inner, &doc); err != nil || doc == nil {
+			return nil, fmt.Errorf("the file's `data` is not a JSON object: %v", err)
 		}
 	}
 	if len(sections) > 0 {
@@ -230,6 +235,10 @@ func splitExperience(raw json.RawMessage) ([]json.RawMessage, error) {
 	if len(placesRaw) <= importMaxPlaces && countAchievements(places)+len(unplaced) <= importMaxAchievements {
 		return []json.RawMessage{raw}, nil
 	}
+	placesRaw, counts, err := splitBigPlaces(placesRaw, places)
+	if err != nil {
+		return nil, err
+	}
 
 	type piece struct {
 		employments, unplaced []json.RawMessage
@@ -239,7 +248,7 @@ func splitExperience(raw json.RawMessage) ([]json.RawMessage, error) {
 	cur := pieces[0]
 	open := func() { cur = &piece{}; pieces = append(pieces, cur) }
 	for i, p := range placesRaw {
-		n := len(places[i].Achievements)
+		n := counts[i]
 		if len(cur.employments) == importMaxPlaces ||
 			(cur.achievements > 0 && cur.achievements+n > importMaxAchievements) {
 			open()
@@ -272,6 +281,60 @@ func splitExperience(raw json.RawMessage) ([]json.RawMessage, error) {
 		out = append(out, b)
 	}
 	return out, nil
+}
+
+// splitBigPlaces turns a place with more achievements than one call takes into several
+// copies of it, each with a share of the achievements. The copies match one place on the
+// server (company and role), so the achievements all land under it. It returns the places
+// and the number of achievements in each.
+func splitBigPlaces(raw []json.RawMessage, places []struct {
+	Achievements []json.RawMessage `json:"achievements"`
+}) ([]json.RawMessage, []int, error) {
+	var out []json.RawMessage
+	var counts []int
+	for i, p := range raw {
+		all := places[i].Achievements
+		if len(all) <= importMaxAchievements {
+			out, counts = append(out, p), append(counts, len(all))
+			continue
+		}
+		var fields map[string]json.RawMessage
+		if err := json.Unmarshal(p, &fields); err != nil {
+			return nil, nil, fmt.Errorf("`experience.employments`: %w", err)
+		}
+		for start := 0; start < len(all); start += importMaxAchievements {
+			part := all[start:min(start+importMaxAchievements, len(all))]
+			b, err := json.Marshal(part)
+			if err != nil {
+				return nil, nil, err
+			}
+			fields["achievements"] = b
+			copyRaw, err := json.Marshal(fields)
+			if err != nil {
+				return nil, nil, err
+			}
+			out, counts = append(out, copyRaw), append(counts, len(part))
+		}
+	}
+	return out, counts, nil
+}
+
+// writePrivate writes data to path readable by the owner only, also when the file
+// already exists with wider permissions: those are narrowed before anything is written.
+func writePrivate(path string, data []byte) error {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+	if err != nil {
+		return err
+	}
+	if err := f.Chmod(0o600); err != nil {
+		f.Close()
+		return err
+	}
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		return err
+	}
+	return f.Close()
 }
 
 func countAchievements(places []struct {
