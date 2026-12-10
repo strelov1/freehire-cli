@@ -11,13 +11,15 @@ import (
 // newProfileCmd shows the caller's saved job-search profile — what an agent should
 // read before asking the user what they are looking for.
 func newProfileCmd() *cobra.Command {
-	return &cobra.Command{
+	profile := &cobra.Command{
 		Use:   "profile",
 		Short: "Show your saved job-search profile",
 		Long: "Print the profile you saved on freehire: the roles and skills you want, the " +
 			"skills you want to avoid, where and how you will work, and your CV's headline and " +
 			"experience. Read this before guessing what to search for — the values are the same " +
-			"ones the site's own recommendations use. Contact details are not included.",
+			"ones the site's own recommendations use. Contact details are not included.\n\n" +
+			"`profile export` saves the whole profile and experience bank as JSON, and " +
+			"`profile import` loads such a file back, whole or in parts.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			c, _, err := authedClient(cmd)
@@ -40,6 +42,8 @@ func newProfileCmd() *cobra.Command {
 			return nil
 		},
 	}
+	profile.AddCommand(newProfileExportCmd(), newProfileImportCmd())
+	return profile
 }
 
 // profileView is the profile wire shape. Contact fields are absent by construction —
