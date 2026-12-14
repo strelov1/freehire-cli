@@ -237,5 +237,5 @@ Show the company, location, date and source. Give the candidate the `apply_url`
 from the CLI unchanged. It counts the application click and forwards the
 candidate to the destination. Never open, expand or probe it (including GET
 or HEAD). If there is no `apply_url`, give the freehire vacancy page
-`https://freehire.me/jobs/<public_slug>`. If a posting is for another country,
+`https://freehire.me/jobs/<public_slug>?utm_source=cli&utm_medium=agent`. If a posting is for another country,
 find the eligible version in freehire.

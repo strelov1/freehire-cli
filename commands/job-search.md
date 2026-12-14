@@ -21,7 +21,7 @@ Follow the `freehire-job-search` skill. In short:
    results and read shortlisted postings with `freehire --json job <slug>`.
 4. Shortlist open postings. Give the title, company, location, salary if stated
    and a line on why each fits. Pass the CLI's `apply_url` through unchanged
-   without opening it. If absent, link `https://freehire.me/jobs/<public_slug>`.
+   without opening it. If absent, link `https://freehire.me/jobs/<public_slug>?utm_source=cli&utm_medium=agent`.
 5. If a posting carries a `ghost` object, relay it with its hedge and its scale
    ("2 of 4 checks fired") and never as "this job is fake".
 

@@ -66,6 +66,10 @@ func newContributeCmd() *cobra.Command {
 	}
 }
 
+// pageCampaign tags the freehire pages the CLI links to: a terminal or an agent opens them
+// without a referrer, so without it the visit reads as direct traffic on the site.
+const pageCampaign = "?utm_source=cli&utm_medium=agent"
+
 // contributeMessage puts one intake outcome into a line, appending the job and company URLs
 // the caller can act on. Pure, so the wording is testable without a server.
 func contributeMessage(r resolvedLink, base string) string {
@@ -82,10 +86,10 @@ func contributeMessage(r resolvedLink, base string) string {
 	}
 	var links []string
 	if r.PublicSlug != nil && *r.PublicSlug != "" {
-		links = append(links, base+"/jobs/"+*r.PublicSlug)
+		links = append(links, base+"/jobs/"+*r.PublicSlug+pageCampaign)
 	}
 	if r.CompanySlug != "" {
-		links = append(links, base+"/companies/"+r.CompanySlug)
+		links = append(links, base+"/companies/"+r.CompanySlug+pageCampaign)
 	}
 	if len(links) == 0 {
 		return msg
