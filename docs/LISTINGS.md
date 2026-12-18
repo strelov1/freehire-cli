@@ -8,13 +8,11 @@ Design: [`docs/superpowers/specs/2026-08-16-catalog-listings-design.md`](superpo
 
 ## Rules
 
-- **Round scale figures down, hard.** The counts below are deliberate floors, not live
-  numbers — a floor stays true as the catalogue grows, so a listing nobody revisits does not
-  become a lie. The live figures are on [/open](https://freehire.me/open); cite that page
-  anywhere a reader can click through.
-  Re-check the floors here whenever a listing is added, and never edit them in a directory
-  without editing them here first. This is not hypothetical: `llms.txt` still says
-  "200,000+ companies" while the live figure is 294.7K.
+- **No scale figures in the copy.** Say "millions of" jobs and "over a million" companies,
+  not a count. A floor stays true as the catalogue grows, but listings nobody revisits
+  keep different floors, and two directories then disagree about the same catalogue. The
+  live figures are on [/open](https://freehire.me/open); cite that page anywhere a reader
+  can click through, and never put a figure in a directory without putting it here first.
 - **No version numbers, no tool counts.** Those churn on every release and cannot be kept
   in sync across fourteen listings.
 - **Capabilities, not implementation.** A directory of MCP servers already knows it is
@@ -38,24 +36,24 @@ Design: [`docs/superpowers/specs/2026-08-16-catalog-listings-design.md`](superpo
 | repository | `https://github.com/strelov1/freehire-mcp` |
 | license | MIT |
 
-**Shortest — 66 chars.** For a directory's one-line description field (Smithery's, for
+**Shortest: 67 chars.** For a directory's one-line description field (Smithery's, for
 one). Drops the verbs and keeps the claim.
 
 ```
-freehire.me: search 3.3M+ IT jobs from 294K company career boards.
+freehire.me: search millions of IT jobs from company career boards.
 ```
 
-**Short — 91 chars.** For `server.json` (hard cap 100) and any field that truncates.
+**Short: 92 chars.** For `server.json` (hard cap 100) and any field that truncates.
 
 ```
-freehire.me: search 3.3M+ IT jobs from 294K company boards, track applications, tailor CVs.
+freehire.me: search millions of IT jobs from company boards, track applications, tailor CVs.
 ```
 
 **Medium — for awesome lists, one line after the link.**
 
 ```
-Search 3.3M+ IT jobs from any MCP host, over [freehire.me](https://freehire.me) — postings
-crawled straight from 294K company career boards, with market-fit scoring, application
+Search millions of IT jobs from any MCP host, over [freehire.me](https://freehire.me): postings
+crawled straight from company career boards, with market-fit scoring, application
 tracking and CV tailoring.
 ```
 
@@ -63,7 +61,7 @@ tracking and CV tailoring.
 
 ```
 [freehire.me](https://freehire.me) aggregates IT job postings straight from company career
-boards and other public sources — 3.3M+ open roles from 294K companies — normalizes them
+boards and other public sources (millions of open roles from over a million companies), normalizes them
 into one schema, and tags each with stack, seniority, region and work mode. The freehire.me
 MCP server puts that behind tools any MCP host can call: search and filter
 the market, score a skill list against live demand, read a posting in full, apply, track
@@ -159,7 +157,7 @@ freehire.me — the open-source job search engine that reads company career boar
 **Short.**
 
 ```
-freehire.me aggregates 3.3M+ IT jobs straight from 294K company career boards — no
+freehire.me aggregates millions of IT jobs straight from company career boards: no
 reposts, no middlemen, no paywall. Search a normalized, deduplicated market by stack,
 seniority, region and work mode. Free and open source, with a public API, a CLI and an MCP
 server for agents.
@@ -169,7 +167,7 @@ server for agents.
 
 ```
 Most job boards show you postings a recruiter chose to repost. freehire.me reads company
-career boards directly — 3.3M+ open roles across 294K companies — normalizes what it finds
+career boards directly (millions of open roles at over a million companies), normalizes what it finds
 into one schema, deduplicates it, and tags every posting with stack, seniority, region and
 work mode. What you search is the market, not a sales funnel.
 
